@@ -209,31 +209,56 @@ export async function findTvSeriesItem(url?: string, title?: string): Promise<an
   const normUrl = url ? url.toLowerCase().replace(/\/+$/, "") : "";
   const normTitle = cleanT(title);
 
+  const catalogs: any[] = [];
   for (const catKey of catKeys) {
     const tvCatalog = await getCategoryCatalog(catKey);
-    if (!tvCatalog?.items || !Array.isArray(tvCatalog.items)) continue;
+    if (tvCatalog?.items && Array.isArray(tvCatalog.items)) {
+      catalogs.push(tvCatalog.items);
+    }
+  }
 
-    // Pass 1: Exact matches
-    for (const item of tvCatalog.items) {
-      if (normUrl && item.serverUrl) {
-        const itemUrl = item.serverUrl.toLowerCase().replace(/\/+$/, "");
-        if (itemUrl === normUrl) return item;
-      }
-      if (normTitle && item.title) {
-        const itemClean = cleanT(item.title);
-        if (itemClean === normTitle) return item;
+  // Pass 1: Exact serverUrl match across all series catalogs
+  if (normUrl) {
+    for (const items of catalogs) {
+      for (const item of items) {
+        if (item.serverUrl) {
+          const itemUrl = item.serverUrl.toLowerCase().replace(/\/+$/, "");
+          if (itemUrl === normUrl) return item;
+        }
       }
     }
 
-    // Pass 2: Fuzzy / inclusion matches
-    for (const item of tvCatalog.items) {
-      if (normUrl && item.serverUrl) {
-        const itemUrl = item.serverUrl.toLowerCase().replace(/\/+$/, "");
-        if (normUrl.includes(itemUrl) || itemUrl.includes(normUrl)) return item;
+    // Pass 2: URL inclusion match
+    for (const items of catalogs) {
+      for (const item of items) {
+        if (item.serverUrl) {
+          const itemUrl = item.serverUrl.toLowerCase().replace(/\/+$/, "");
+          if (normUrl.includes(itemUrl) || itemUrl.includes(normUrl)) return item;
+        }
       }
-      if (normTitle && normTitle.length >= 3 && item.title) {
-        const itemClean = cleanT(item.title);
-        if (itemClean.includes(normTitle) || normTitle.includes(itemClean)) return item;
+    }
+  }
+
+  // Pass 3: Exact title match
+  if (normTitle) {
+    for (const items of catalogs) {
+      for (const item of items) {
+        if (item.title) {
+          const itemClean = cleanT(item.title);
+          if (itemClean === normTitle) return item;
+        }
+      }
+    }
+
+    // Pass 4: Fuzzy / inclusion title match
+    if (normTitle.length >= 3) {
+      for (const items of catalogs) {
+        for (const item of items) {
+          if (item.title) {
+            const itemClean = cleanT(item.title);
+            if (itemClean.includes(normTitle) || normTitle.includes(itemClean)) return item;
+          }
+        }
       }
     }
   }
