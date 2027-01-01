@@ -432,7 +432,7 @@ async function resolveScanUrls(sec: SectionConfig): Promise<string[]> {
       return yB - yA;
     });
     // Scan the most recent 3 years (e.g. 2026, 2025, 2024)
-    return yearFolders.slice(0, 3).map((f) => f.href);
+    return yearFolders.slice(0, FAST_MODE ? 1 : 3).map((f) => f.href);
   }
 
   // If container by language or collection (e.g. Foreign Language Movies)
@@ -440,6 +440,8 @@ async function resolveScanUrls(sec: SectionConfig): Promise<string[]> {
 }
 
 // ── Main Synchronization Logic ────────────────────────────────────────────────
+
+const FAST_MODE = process.argv.includes("--fast");
 
 async function syncCatalog(autoPush = false) {
   console.log("====================================================");
@@ -506,8 +508,8 @@ async function syncCatalog(autoPush = false) {
     console.log(`  Found ${candidateFolders.length} new titles to enrich...`);
     const newItems: any[] = [];
 
-    // Process candidate folders
-    for (const folder of candidateFolders) {
+    // Process candidate folders (4 concurrent enrichments)
+    const processFolder = async (folder: H5aiItem) => {
       const { title, year, quality } = parseFolderTitle(folder.name);
       const videoInfo = await resolveDirectVideo(folder.href);
       const tmdb = await enrichWithTMDb(title, year, false);
@@ -541,6 +543,9 @@ async function syncCatalog(autoPush = false) {
 
       newItems.push(newItem);
       console.log(`   + Added: "${title}" (${year})`);
+    };
+    for (let i = 0; i < candidateFolders.length; i += 4) {
+      await Promise.all(candidateFolders.slice(i, i + 4).map(processFolder));
     }
 
     if (newItems.length > 0) {

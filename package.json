@@ -15,6 +15,7 @@
     "sync": "tsx scripts/sync-catalog.ts",
     "sync:catalog": "tsx scripts/sync-catalog.ts",
     "sync:daily": "tsx scripts/sync-catalog.ts --push",
+    "sync:fast": "tsx scripts/sync-catalog.ts --fast --push",
     "sync:daemon": "node scripts/sync-daemon.mjs"
   },
   "dependencies": {
