@@ -73,18 +73,12 @@ function SlideItem({
     >
       {/* Background Image */}
       {bgImage ? (
-        <>
-          {movie.poster && (
-            <img src={movie.poster} alt="" aria-hidden draggable={false}
-              className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl brightness-[0.45] select-none" />
-          )}
-          <img
+        <img
             src={bgImage}
             alt={movie.title}
             draggable={false}
 className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.65] select-none"
           />
-        </>
       ) : (
         <MoviePosterPlaceholder title={movie.title} year={movie.year} size="banner" />
       )}

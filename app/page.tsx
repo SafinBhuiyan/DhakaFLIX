@@ -96,6 +96,19 @@ export default function Home() {
   const [homeSpotlight, setHomeSpotlight] = useState<CatalogMovie[]>([]);
   const [homeSections, setHomeSections] = useState<HomeRailSection[]>([]);
   const [watchHistory, setWatchHistory] = useState<WatchHistoryItem[]>([]);
+  const [visibleRails, setVisibleRails] = useState(5);
+  const railsSentinelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = railsSentinelRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => { if (entries[0].isIntersecting) setVisibleRails((n) => n + 4); },
+      { rootMargin: "600px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [homeSections.length, visibleRails]);
+
 
   // Load watch history on client mount
   useEffect(() => {
@@ -188,7 +201,6 @@ export default function Home() {
         if (activeCategory === "home") {
           const res = await fetch(`/api/dhakaflix/catalog?category=home`, { signal: controller.signal });
           const data = await res.json();
-          writeCache(cacheKey, data);
           if (!controller.signal.aborted) {
             setHomeSpotlight(data.spotlight || []);
             setHomeSections(data.sections || []);
@@ -460,7 +472,7 @@ export default function Home() {
               ) : (
                 /* Curated Horizontal Media Rails for all Categories */
                 <div className="space-y-6 sm:space-y-8">
-                  {homeSections.map((section) => (
+                  {homeSections.slice(0, visibleRails).map((section) => (
                     <HomeMediaRail
                       key={section.id}
                       section={section}
@@ -469,6 +481,9 @@ export default function Home() {
                       onPlayVlc={handlePlayVlc}
                     />
                   ))}
+                  {visibleRails < homeSections.length && (
+                    <div ref={railsSentinelRef} className="h-10" aria-hidden="true" />
+                  )}
                 </div>
               )}
             </div>
