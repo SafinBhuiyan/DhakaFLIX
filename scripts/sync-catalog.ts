@@ -239,6 +239,14 @@ interface TMDbResult {
   backdrop?: string;
   overview?: string;
   rating?: number;
+  tagline?: string;
+  genres?: string[];
+  runtime?: number;
+  releaseDate?: string;
+  language?: string;
+  voteCount?: number;
+  directors?: string[];
+  cast?: { name: string; character: string; photo: string | null }[];
 }
 
 async function enrichWithTMDb(title: string, year?: number, isTv = false): Promise<TMDbResult> {
@@ -264,12 +272,37 @@ async function enrichWithTMDb(title: string, year?: number, isTv = false): Promi
 
     const match = data?.results?.[0];
     if (match) {
-      return {
+      const result: TMDbResult = {
         poster: match.poster_path ? `${TMDB_IMAGE_BASE}/w500${match.poster_path}` : undefined,
         backdrop: match.backdrop_path ? `${TMDB_IMAGE_BASE}/w1280${match.backdrop_path}` : undefined,
         overview: match.overview || undefined,
         rating: match.vote_average ? Number(match.vote_average.toFixed(1)) : undefined,
       };
+      // Bake full details + credits into the catalog so pages need no TMDb call
+      try {
+        const type = isTv ? "tv" : "movie";
+        const dRes = await fetch(
+          `${TMDB_BASE_URL}/${type}/${match.id}?api_key=${TMDB_API_KEY}&language=en-US&append_to_response=credits`,
+          { signal: AbortSignal.timeout(3000) }
+        );
+        if (dRes.ok) {
+          const d = await dRes.json();
+          result.tagline = d.tagline || undefined;
+          result.genres = (d.genres || []).map((g: any) => g.name);
+          result.runtime = d.runtime || d.episode_run_time?.[0] || undefined;
+          result.releaseDate = d.release_date || d.first_air_date || undefined;
+          result.language = (d.original_language || "").toUpperCase() || undefined;
+          result.voteCount = d.vote_count || undefined;
+          result.directors = (d.credits?.crew || [])
+            .filter((c: any) => c.job === "Director" || c.job === "Creator")
+            .map((c: any) => c.name).slice(0, 3);
+          result.cast = (d.credits?.cast || []).slice(0, 12).map((c: any) => ({
+            name: c.name, character: c.character,
+            photo: c.profile_path ? `${TMDB_IMAGE_BASE}/w185${c.profile_path}` : null,
+          }));
+        }
+      } catch {}
+      return result;
     }
   } catch {}
 
@@ -492,6 +525,14 @@ async function syncCatalog(autoPush = false) {
         backdrop: tmdb.backdrop,
         overview: tmdb.overview,
         rating: tmdb.rating,
+        tagline: tmdb.tagline,
+        genres: tmdb.genres,
+        runtime: tmdb.runtime,
+        releaseDate: tmdb.releaseDate,
+        language: tmdb.language,
+        voteCount: tmdb.voteCount,
+        directors: tmdb.directors,
+        cast: tmdb.cast,
         modifiedDate: folder.date || "2026",
         videoUrl: videoInfo?.videoUrl,
         videoFileName: videoInfo?.fileName,
@@ -567,6 +608,14 @@ async function syncCatalog(autoPush = false) {
             backdrop: tmdb.backdrop,
             overview: tmdb.overview,
             rating: tmdb.rating,
+            tagline: tmdb.tagline,
+            genres: tmdb.genres,
+            runtime: tmdb.runtime,
+            releaseDate: tmdb.releaseDate,
+            language: tmdb.language,
+            voteCount: tmdb.voteCount,
+            directors: tmdb.directors,
+            cast: tmdb.cast,
             modifiedDate: f.date || "2026",
             seasons,
             totalSeasons: seasons.length,

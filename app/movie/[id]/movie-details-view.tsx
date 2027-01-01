@@ -50,12 +50,17 @@ function YoutubeIcon({ className = "w-4 h-4", ...props }: React.SVGProps<SVGSVGE
   );
 }
 
+export interface MovieVariant {
+  id: string; quality: string; category?: string; sourceServer?: string;
+  serverUrl: string; videoUrl?: string; videoFileSize?: string;
+}
 interface MovieDetailsViewProps {
   initialMovie: CatalogMovie | null;
+  variants?: MovieVariant[];
   id: string;
 }
 
-export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
+export function MovieDetailsView({ initialMovie, id, variants = [] }: MovieDetailsViewProps) {
   const router = useRouter();
   const [movie, setMovie] = useState<CatalogMovie | null>(initialMovie);
   const [movieLoading, setMovieLoading] = useState(!initialMovie);
@@ -229,6 +234,16 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
   const [tmdbDetails, setTmdbDetails] = useState<any>(null);
   useEffect(() => {
     if (!movie?.title) return;
+    const baked = movie as any;
+    if (baked.genres || baked.cast) {
+      setTmdbDetails({
+        tagline: baked.tagline, genres: baked.genres, runtime: baked.runtime,
+        releaseDate: baked.releaseDate, language: baked.language,
+        voteAverage: baked.rating, voteCount: baked.voteCount,
+        directors: baked.directors, cast: baked.cast,
+      });
+      return;
+    }
     let alive = true;
     fetch(`/api/media/details?title=${encodeURIComponent(movie.title)}&year=${movie.year || ""}`)
       .then((r) => r.json())
@@ -746,6 +761,29 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                 )}
               </button>
             </div>
+
+            {/* Quality variants */}
+            {variants.length > 1 && (
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">Quality</span>
+                {variants.map((v) => {
+                  const active = movie.id === v.id;
+                  return (
+                    <button
+                      key={v.id}
+                      onClick={() => setMovie((prev: any) => prev ? { ...prev, ...v } : prev)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition active:scale-95 ${
+                        active
+                          ? "bg-[#e50914] border-[#e50914] text-white"
+                          : "bg-white/5 border-white/10 text-neutral-300 hover:bg-white/10"
+                      }`}
+                    >
+                      {v.quality}{v.videoFileSize ? ` · ${v.videoFileSize}` : ""}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Mobile-Friendly Action Buttons */}
             <div className="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1 min-w-0 max-w-full sm:flex-wrap">

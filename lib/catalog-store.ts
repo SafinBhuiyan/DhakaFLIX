@@ -341,25 +341,37 @@ function qualityScore(q: string): number {
   return 0;
 }
 
-let slugIndex: { map: Map<string, any>; builtAt: number } | null = null;
+let slugIndex: { map: Map<string, any>; variants: Map<string, any[]>; builtAt: number } | null = null;
 
 /** In-memory slug -> best copy index over all category catalogs. */
 export async function getSlugIndex(): Promise<Map<string, any>> {
   if (slugIndex && Date.now() - slugIndex.builtAt < CACHE_TTL) return slugIndex.map;
   const map = new Map<string, any>();
+  const variants = new Map<string, any[]>();
   for (const cat of ALL_CATEGORIES) {
     const catalog = await getCategoryCatalog(cat);
     for (const item of catalog?.items || []) {
       const slug = baseSlug(item.title || "", item.year);
       item.slug = slug;
+      const list = variants.get(slug) || [];
+      if (!list.some((v) => v.id === item.id)) list.push(item);
+      variants.set(slug, list);
       const existing = map.get(slug);
       if (!existing || qualityScore(item.quality) > qualityScore(existing.quality)) {
         map.set(slug, item);
       }
     }
   }
-  slugIndex = { map, builtAt: Date.now() };
+  for (const list of variants.values()) {
+    list.sort((a, b) => qualityScore(b.quality) - qualityScore(a.quality));
+  }
+  slugIndex = { map, variants, builtAt: Date.now() };
   return map;
+}
+
+export async function getSlugVariants(slug: string): Promise<any[]> {
+  await getSlugIndex();
+  return slugIndex?.variants.get(slug) || [];
 }
 
 export function attachSlugs<T extends { title?: string; year?: number; slug?: string }>(items: T[]): T[] {
