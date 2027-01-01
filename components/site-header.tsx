@@ -379,19 +379,6 @@ export function SiteHeader({
 
             {/* Right Section: Search Bar & Cluster Status */}
             <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 justify-end relative">
-              {/* Mobile: compact icon-only button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMobileSearchActive(true);
-                  setTimeout(() => inputRef.current?.focus(), 50);
-                }}
-                className="sm:hidden flex items-center justify-center w-9 h-9 rounded-full bg-white/8 border border-white/10 text-neutral-400 hover:text-white hover:bg-white/12 hover:border-white/20 transition-all active:scale-95 cursor-pointer"
-                aria-label="Open search"
-              >
-                <Search className="w-4 h-4" />
-              </button>
-
               {/* Desktop: sleek pill-shaped search input */}
               <div className="hidden sm:flex items-center gap-3 flex-1 min-w-0 max-w-xs lg:max-w-sm xl:max-w-md justify-end relative">
                 <form onSubmit={handleSearchSubmit} className="relative w-full group">
