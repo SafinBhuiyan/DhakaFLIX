@@ -55,7 +55,7 @@ export function MobileNavBar({
   const isHomeActive = !isSearchActive && activeCategory === "home";
   const isMoviesActive = !isSearchActive && activeCategory === "movies1080p";
   const isSeriesActive = !isSearchActive && activeCategory === "tvSeries";
-  const isOtherCategory = !isSearchActive && !isHomeActive && !isMoviesActive && !isSeriesActive;
+  const isOtherCategory = !isSearchActive && activeCategory !== "none" && !isHomeActive && !isMoviesActive && !isSeriesActive;
 
   return (
     <>
