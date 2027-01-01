@@ -16,6 +16,20 @@
   <img src="https://img.shields.io/badge/VLC_Media_Player-1--Click-FF8800?style=for-the-badge&logo=vlc-media-player&logoColor=white" alt="VLC" />
 </p>
 
+<p align="center">
+  <a href="https://dhaka-flix-green.vercel.app"><strong>🌐 Live Demo</strong></a>
+  ·
+  <a href="#-getting-started">Getting Started</a>
+  ·
+  <a href="#-features">Features</a>
+  ·
+  <a href="#-configuration">Configuration</a>
+  ·
+  <a href="#-deployment">Deployment</a>
+  ·
+  <a href="#-contributing">Contributing</a>
+</p>
+
 ---
 
 > [!IMPORTANT]
@@ -165,9 +179,9 @@ DhakaFLIX/
 
 3. **Configure environment:**
    ```bash
-   cp .env.example .env
+   cp .env.example .env.local
    ```
-   Add your TMDb API key to `.env`:
+   Add your TMDb API key to `.env.local`:
    ```env
    TMDB_API_KEY=your_tmdb_api_key_here
    ```
@@ -177,6 +191,32 @@ DhakaFLIX/
    npm run dev
    ```
    Visit [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## ⚙️ Configuration
+
+All configuration is via environment variables — see [`.env.example`](.env.example).
+
+| Variable | Required | Description |
+| :--- | :---: | :--- |
+| `TMDB_API_KEY` | ✅ | [TMDb API key](https://www.themoviedb.org/settings/api) for posters, ratings, synopses and trailers. **Server-only** — never prefix it with `NEXT_PUBLIC_`, that would ship it to every visitor's browser. |
+| `NEXT_PUBLIC_HELPER_RELAY_URL` | — | Optional helper-relay tunnel URL for streaming on mobile data via a home BDIX connection. |
+
+> [!WARNING]
+> **Never commit API keys or `.env` files.** Keep keys in `.env.local` locally, in your host's environment variables in production, and in GitHub Actions secrets for CI. If a key is ever exposed, regenerate it at [TMDb API settings](https://www.themoviedb.org/settings/api) and update it everywhere it is used.
+
+---
+
+## ☁️ Deployment
+
+The reference deployment runs on [Vercel](https://vercel.com) at [dhaka-flix-green.vercel.app](https://dhaka-flix-green.vercel.app):
+
+1. Import this repository into Vercel (framework preset: **Next.js**).
+2. Add `TMDB_API_KEY` under **Settings → Environment Variables** (Production and Preview).
+3. Deploy. Every push to `master` redeploys automatically.
+
+Catalog sync runs separately: the [Daily Catalog Sync](.github/workflows/catalog-sync.yml) GitHub Actions workflow runs on a **self-hosted runner connected to a BDIX network** (GitHub-hosted runners cannot reach `172.16.50.x`), reads the key from the `TMDB_API_KEY` Actions secret, and commits refreshed catalog JSON back to `master`.
 
 ---
 
@@ -236,6 +276,23 @@ powershell -ExecutionPolicy Bypass -File scripts\setup-daily-sync.ps1
 | `npm run sync` | Runs incremental BDIX catalog synchronization |
 | `npm run sync:daily` | Syncs catalog and pushes to GitHub |
 | `npm run sync:daemon` | Runs catalog synchronization daemon |
+
+---
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome.
+
+1. Fork the repository and create a feature branch.
+2. Make your change, then run `npm run lint` and `npm run typecheck`.
+3. Open a pull request describing what changed and why.
+
+Please do not commit API keys, `.env` files, or generated catalog data unless your change is specifically about the sync pipeline. Found a security issue? Please report it privately to the maintainer instead of opening a public issue with details.
+
+## 🙏 Acknowledgements
+
+- [The Movie Database (TMDb)](https://www.themoviedb.org) for posters, backdrops, ratings and metadata. *This product uses the TMDB API but is not endorsed or certified by TMDB.*
+- [VLC](https://www.videolan.org/vlc/) for the playback engine behind 1-click play.
 
 ---
 
