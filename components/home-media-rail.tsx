@@ -41,7 +41,7 @@ export function HomeMediaRail({
   if (!section.items || section.items.length === 0) return null;
 
   return (
-    <section id={`rail-${section.id}`} className="space-y-2.5 pt-1 scroll-mt-24 [content-visibility:auto] [contain-intrinsic-size:auto_320px]">
+    <section id={`rail-${section.id}`} className="space-y-2.5 pt-1 scroll-mt-24">
       {/* Section Header */}
       <div className="flex items-center justify-between pb-1">
         <div className="flex items-center gap-2">

@@ -81,8 +81,7 @@ function SlideItem({
             src={bgImage}
             alt={movie.title}
             draggable={false}
-            onLoad={(e) => e.currentTarget.classList.remove("opacity-0")}
-            className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.6] select-none opacity-0 transition-opacity duration-500"
+className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.65] select-none animate-fade-in"
           />
         </>
       ) : (

@@ -610,7 +610,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
           <img
             src={backdropSource}
             alt=""
-            className="w-full h-full object-cover object-top opacity-0 transition-opacity duration-500 scale-105 filter blur-xs sm:blur-none" onLoad={(e) => { e.currentTarget.classList.remove("opacity-0"); e.currentTarget.classList.add("opacity-35"); }}
+            className="w-full h-full object-cover object-top opacity-35 animate-fade-in scale-105 filter blur-xs sm:blur-none"
             onError={() => setBackdropError(true)}
           />
         ) : (

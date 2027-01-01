@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -233,7 +234,7 @@ export function SiteHeader({
   const activeDropdownItem = allDropdownItems.find((i) => i.id === activeCategory);
 
   return (
-    <header className="w-full bg-[#0e0e0f]/92 backdrop-blur-xl border-b border-white/10 sticky top-0 z-50">
+    <header className="w-full bg-[#0e0e0f]/95 backdrop-blur-xl border-b border-white/10 sticky top-0 z-50">
       <div className="max-w-[1480px] mx-auto px-3 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2.5 sm:gap-6">
         
         <>
@@ -465,7 +466,7 @@ export function SiteHeader({
       </div>
 
       {/* Mobile full-screen search sheet */}
-      {isMobileSearchActive && (
+      {isMobileSearchActive && createPortal(
         <div className="sm:hidden fixed inset-0 z-[70] bg-[#0e0e0f]/98 backdrop-blur-xl flex flex-col animate-fade-in" role="dialog" aria-label="Search">
           <div className="flex items-center gap-2.5 px-3 pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-3 border-b border-white/10">
             <button type="button" onClick={() => { setIsMobileSearchActive(false); setShowDropdown(false); }}
@@ -538,7 +539,8 @@ export function SiteHeader({
               <div className="p-8 text-center text-sm text-neutral-500">No titles found for &ldquo;{searchInput}&rdquo;</div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </header>
   );
