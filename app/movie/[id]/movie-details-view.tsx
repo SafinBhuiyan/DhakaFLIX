@@ -486,6 +486,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
     }
   };
 
+  const [searchOpen, setSearchOpen] = useState(false);
   const handleSearch = (q: string) => {
     if (q.trim()) {
       router.push(`/?search=${encodeURIComponent(q.trim())}`);
@@ -569,17 +570,27 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
           playInVlc({ streamUrl, title, movie, onToast: showToast })
         }
         onHomeClick={() => router.push("/")}
+        searchOpen={searchOpen}
+        onSearchOpenChange={setSearchOpen}
       />
 
       {/* 2. Floating Mobile Navigation Bar */}
       <MobileNavBar
-        activeCategory="home"
+        activeCategory="none"
+        isSearchActive={searchOpen}
         onSelectCategory={handleSelectCategory}
-        onOpenSearch={() => {
-          const searchInput = document.querySelector('input[name="search"]') as HTMLInputElement | null;
-          if (searchInput) searchInput.focus();
-        }}
+        onOpenSearch={() => setSearchOpen(true)}
       />
+
+      {/* Back chevron — always-visible exit path on mobile */}
+      <button
+        onClick={handleBack}
+        aria-label="Go back"
+        className="fixed left-3 top-[calc(env(safe-area-inset-top,0px)+68px)] z-40 flex items-center gap-1 pl-2 pr-3 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-xs font-semibold transition active:scale-95"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        <span>Back</span>
+      </button>
 
       {/* 3. Toast Notifications */}
       {toastMessage && (
@@ -594,12 +605,12 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
       )}
 
       {/* 4. Cinematic Ambient Backdrop Banner */}
-      <div className="relative w-full h-[340px] sm:h-[460px] md:h-[520px] overflow-hidden select-none">
+      <div className="relative w-full h-[260px] sm:h-[460px] md:h-[520px] overflow-hidden select-none">
         {backdropSource && !backdropError ? (
           <img
             src={backdropSource}
             alt=""
-            className="w-full h-full object-cover object-top opacity-35 scale-105 filter blur-xs sm:blur-none"
+            className="w-full h-full object-cover object-top opacity-0 transition-opacity duration-500 scale-105 filter blur-xs sm:blur-none" onLoad={(e) => { e.currentTarget.classList.remove("opacity-0"); e.currentTarget.classList.add("opacity-35"); }}
             onError={() => setBackdropError(true)}
           />
         ) : (
@@ -613,7 +624,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
       </div>
 
       {/* 5. Main Content Container (Overlapping Backdrop) */}
-      <div className="relative z-10 max-w-[1400px] w-full mx-auto px-4 sm:px-8 -mt-44 sm:-mt-64 md:-mt-72 flex-1 pb-36 sm:pb-24">
+      <div className="relative z-10 max-w-[1400px] w-full mx-auto px-4 sm:px-8 -mt-32 sm:-mt-64 md:-mt-72 flex-1 pb-36 sm:pb-24">
         {/* Hero Card: 2-Column Poster + Details Header */}
         <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] lg:grid-cols-[280px_1fr] gap-5 sm:gap-8 items-start">
           
@@ -638,7 +649,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
 
             {/* Quality Badge Overlay */}
             <div className="absolute top-2.5 left-2.5 pointer-events-none">
-              <span className="bg-[#e50914] text-white text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded shadow-lg uppercase tracking-wider">
+              <span className="bg-black/65 backdrop-blur-sm text-neutral-200 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded shadow-lg uppercase tracking-wider">
                 {movie.quality}
               </span>
             </div>
@@ -661,7 +672,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
 
             {/* Rich Metadata Badges Row */}
             <div className="flex items-center justify-center md:justify-start gap-2 sm:gap-2.5 flex-wrap text-xs sm:text-sm text-neutral-300">
-              <span className="bg-[#e50914] text-white text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded uppercase">
+              <span className="bg-white/10 text-neutral-200 text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded uppercase">
                 {movie.quality}
               </span>
 
@@ -798,7 +809,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                   onMouseUp={handleActionsMouseUpOrLeave}
                   onMouseLeave={handleActionsMouseUpOrLeave}
                   onClickCapture={handleActionsClickCapture}
-                  className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -my-1 w-full sm:w-auto"
+                  className="rail-fade flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -my-1 pr-7 w-full sm:w-auto"
                   style={{
                     WebkitOverflowScrolling: "touch",
                   }}

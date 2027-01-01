@@ -33,14 +33,15 @@ export function HomeMediaRail({
 
   const handleScroll = (direction: "left" | "right") => {
     if (!scrollRef.current) return;
-    const scrollAmount = direction === "left" ? -550 : 550;
+    const amount = Math.max(320, scrollRef.current.clientWidth * 0.8);
+    const scrollAmount = direction === "left" ? -amount : amount;
     scrollRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
   };
 
   if (!section.items || section.items.length === 0) return null;
 
   return (
-    <section id={`rail-${section.id}`} className="space-y-2.5 pt-1 scroll-mt-24">
+    <section id={`rail-${section.id}`} className="space-y-2.5 pt-1 scroll-mt-24 [content-visibility:auto] [contain-intrinsic-size:auto_320px]">
       {/* Section Header */}
       <div className="flex items-center justify-between pb-1">
         <div className="flex items-center gap-2">
@@ -67,16 +68,16 @@ export function HomeMediaRail({
             <button
               onClick={() => handleScroll("left")}
               aria-label={`Scroll ${sectionTitle} left`}
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-neutral-300 hover:text-white transition active:scale-95"
+              className="p-2.5 rounded-lg bg-white/5 hover:bg-white/15 text-neutral-300 hover:text-white transition active:scale-95"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => handleScroll("right")}
               aria-label={`Scroll ${sectionTitle} right`}
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-neutral-300 hover:text-white transition active:scale-95"
+              className="p-2.5 rounded-lg bg-white/5 hover:bg-white/15 text-neutral-300 hover:text-white transition active:scale-95"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -85,12 +86,12 @@ export function HomeMediaRail({
       {/* Horizontal Carousel Shelf */}
       <div
         ref={scrollRef}
-        className="flex gap-3 sm:gap-4 overflow-x-auto pb-3 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="rail-fade flex gap-3 sm:gap-4 overflow-x-auto pb-3 pt-1 pr-7 snap-x snap-proximity [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {section.items.map((movie, idx) => (
           <div
             key={`rail-${section.id}-${movie.id}-${idx}`}
-            className="w-[145px] sm:w-[170px] md:w-[185px] shrink-0"
+            className="w-[112px] sm:w-[150px] md:w-[170px] shrink-0 snap-start"
           >
             <MovieGridCard
               movie={movie}
@@ -101,7 +102,7 @@ export function HomeMediaRail({
         ))}
 
         {/* End-of-Rail "View Entire Catalog" Card */}
-        <div className="w-[145px] sm:w-[170px] md:w-[185px] shrink-0 flex flex-col">
+        <div className="w-[112px] sm:w-[150px] md:w-[170px] shrink-0 flex flex-col snap-start">
           <button
             onClick={() => onSelectCategory(section.id)}
             className="group aspect-[2/3] w-full rounded-xl border border-dashed border-white/15 hover:border-[#e50914] bg-[#141416]/50 hover:bg-[#1c1c20] transition-all flex flex-col items-center justify-center p-4 text-center gap-2.5 active:scale-95 shadow-sm"

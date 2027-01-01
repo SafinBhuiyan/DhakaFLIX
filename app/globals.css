@@ -119,3 +119,41 @@
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #e50914;
 }
+/* ---- Motion system (Trakt-like: calm, short, consistent) ---- */
+:root {
+  --motion-fast: 120ms;
+  --motion-med: 200ms;
+  --motion-slow: 380ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes df-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes df-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes df-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.animate-fade-in { animation: df-fade-in var(--motion-med) var(--ease-out) both; }
+.view-enter { animation: df-fade-up var(--motion-med) var(--ease-out) both; }
+.skeleton {
+  background: linear-gradient(100deg, #1a1a1d 40%, #26262b 50%, #1a1a1d 60%);
+  background-size: 200% 100%;
+  animation: df-shimmer 1.4s linear infinite;
+}
+.rail-fade {
+  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

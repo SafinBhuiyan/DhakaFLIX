@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { CatalogMovie } from "@/app/api/dhakaflix/catalog/route";
 import { MoviePosterPlaceholder } from "@/components/movie-poster-placeholder";
+import { cleanTitle, dedupeMovies } from "@/lib/title-utils";
 import { VlcIcon } from "@/components/vlc-icon";
 
 export interface NavCategoryGroup {
@@ -81,6 +82,8 @@ interface SiteHeaderProps {
   onSelectMovie?: (movie: CatalogMovie) => void;
   onPlayVlc?: (streamUrl: string, title: string) => void;
   onHomeClick?: () => void;
+  searchOpen?: boolean;
+  onSearchOpenChange?: (open: boolean) => void;
 }
 
 export function SiteHeader({
@@ -90,13 +93,37 @@ export function SiteHeader({
   onSelectMovie,
   onPlayVlc,
   onHomeClick,
+  searchOpen,
+  onSearchOpenChange,
 }: SiteHeaderProps) {
   const router = useRouter();
   const [searchInput, setSearchInput] = useState("");
   const [suggestions, setSuggestions] = useState<CatalogMovie[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [isMobileSearchActive, setIsMobileSearchActive] = useState(false);
+  const [internalSearchOpen, setInternalSearchOpen] = useState(false);
+  const isMobileSearchActive = searchOpen ?? internalSearchOpen;
+  const setIsMobileSearchActive = (open: boolean) => {
+    setInternalSearchOpen(open);
+    onSearchOpenChange?.(open);
+  };
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [trending, setTrending] = useState<string[]>([]);
+  useEffect(() => {
+    try { setRecentSearches(JSON.parse(localStorage.getItem("df-recent-searches") || "[]")); } catch {}
+    fetch("/api/dhakaflix/catalog?category=home")
+      .then((r) => r.json())
+      .then((d) => setTrending((d.spotlight || []).slice(0, 6).map((m: CatalogMovie) => cleanTitle(m.title))))
+      .catch(() => {});
+  }, []);
+  const rememberSearch = (q: string) => {
+    const term = q.trim(); if (!term) return;
+    setRecentSearches((prev) => {
+      const next = [term, ...prev.filter((x) => x.toLowerCase() !== term.toLowerCase())].slice(0, 8);
+      try { localStorage.setItem("df-recent-searches", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
   const [showCategoriesMenu, setShowCategoriesMenu] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -137,6 +164,7 @@ export function SiteHeader({
     }
 
     setLoadingSuggestions(true);
+    setShowDropdown(true);
     const controller = new AbortController();
 
     const timer = setTimeout(async () => {
@@ -145,7 +173,7 @@ export function SiteHeader({
           signal: controller.signal,
         });
         const data = await res.json();
-        setSuggestions(data.results || []);
+        setSuggestions(dedupeMovies(data.results || []));
         setShowDropdown(true);
       } catch (err: any) {
         if (err.name !== "AbortError") {
@@ -165,11 +193,21 @@ export function SiteHeader({
   const handleSearchSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setShowDropdown(false);
+    setIsMobileSearchActive(false);
+    rememberSearch(searchInput);
     onSearch(searchInput.trim());
     inputRef.current?.blur();
   };
+  const submitTerm = (term: string) => {
+    setSearchInput(term);
+    setShowDropdown(false);
+    setIsMobileSearchActive(false);
+    rememberSearch(term);
+    onSearch(term.trim());
+  };
 
   const handleSelectSuggestion = (movie: CatalogMovie) => {
+    rememberSearch(cleanTitle(movie.title));
     setShowDropdown(false);
     setIsMobileSearchActive(false);
     if (onSelectMovie) {
@@ -192,63 +230,11 @@ export function SiteHeader({
   const activeDropdownItem = allDropdownItems.find((i) => i.id === activeCategory);
 
   return (
-    <header className="w-full bg-[#121213]/95 backdrop-blur-md border-b border-white/10 sticky top-0 z-50">
+    <header className="w-full bg-[#0e0e0f]/92 backdrop-blur-xl border-b border-white/10 sticky top-0 z-50">
       <div className="max-w-[1480px] mx-auto px-3 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-2.5 sm:gap-6">
         
-        {/* If Mobile Search is Active: Full-Width Search Input inside the Sticky Header */}
-        {isMobileSearchActive ? (
-          <div className="sm:hidden flex items-center gap-2.5 w-full">
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileSearchActive(false);
-                setShowDropdown(false);
-                setSearchInput("");
-                onSearch("");
-              }}
-              className="p-1.5 rounded-full bg-white/8 text-neutral-300 hover:text-white transition active:scale-95 shrink-0"
-              aria-label="Close search"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
+        <>
 
-            <form onSubmit={handleSearchSubmit} className="relative flex-1">
-              <input
-                ref={inputRef}
-                name="search"
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onFocus={() => {
-                  if (suggestions.length > 0) setShowDropdown(true);
-                }}
-                placeholder="Search movies & series..."
-                autoFocus
-                className="w-full bg-white/10 border border-white/20 focus:border-[#e50914] focus:ring-1 focus:ring-[#e50914]/60 text-sm text-white placeholder-neutral-400 rounded-full pl-9 pr-9 h-9 outline-none transition shadow-inner"
-              />
-              <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              {loadingSuggestions && (
-                <Loader2 className="w-4 h-4 animate-spin text-[#e50914] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              )}
-              {searchInput && !loadingSuggestions && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchInput("");
-                    setSuggestions([]);
-                    setShowDropdown(false);
-                    onSearch("");
-                    inputRef.current?.focus();
-                  }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white p-0.5 rounded-full hover:bg-white/10 transition"
-                >
-                  <span className="text-sm leading-none">✕</span>
-                </button>
-              )}
-            </form>
-          </div>
-        ) : (
-          <>
             {/* Left Section: Brand Logo + Navigation Links */}
             <div className="flex items-center gap-3 sm:gap-7 shrink-0">
               {/* Brand Logo */}
@@ -372,7 +358,7 @@ export function SiteHeader({
                       <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-neutral-400">
                         <span className="flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                          All Storage Nodes Online (BDIX)
+                          All collections available
                         </span>
                         <button
                           onClick={() => handleCategoryClick("home")}
@@ -435,11 +421,11 @@ export function SiteHeader({
                 {showDropdown && (
                   <div
                     ref={dropdownRef}
-                    className="absolute top-11 left-0 right-0 w-full bg-[#161618]/98 border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-50 divide-y divide-white/5 max-h-[70vh] overflow-y-auto backdrop-blur-xl"
+                    className="absolute top-11 left-0 right-0 w-full bg-[#161618]/98 border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[70] divide-y divide-white/5 max-h-[70vh] overflow-y-auto backdrop-blur-xl animate-fade-in"
                   >
                     {suggestions.length === 0 ? (
                       <div className="p-4 text-center text-xs text-neutral-400">
-                        {loadingSuggestions ? "Searching across all servers…" : "No matching titles found"}
+                        {loadingSuggestions ? "Searching…" : "No matching titles found"}
                       </div>
                     ) : (
                       <>
@@ -472,42 +458,83 @@ export function SiteHeader({
                 <span className="font-semibold text-neutral-300">Cluster Online</span>
               </div>
             </div>
-          </>
-        )}
+        </>
       </div>
 
-      {/* Mobile Suggestions Dropdown (anchored directly below sticky header) */}
-      {isMobileSearchActive && showDropdown && (
-        <div className="sm:hidden fixed inset-x-0 top-14 bottom-0 bg-[#0e0e0f]/98 backdrop-blur-xl z-40 overflow-y-auto overscroll-contain">
-          {suggestions.length > 0 ? (
-            <div className="p-3 space-y-1">
-              {suggestions.map((m) => (
-                <SearchSuggestionRow
-                  key={m.id}
-                  movie={m}
-                  onSelect={(movie) => {
-                    setIsMobileSearchActive(false);
-                    handleSelectSuggestion(movie);
-                  }}
-                  onPlayVlc={onPlayVlc}
-                  onSelectMovie={onSelectMovie}
-                />
-              ))}
-              <button
-                onClick={() => {
-                  handleSearchSubmit();
-                  setIsMobileSearchActive(false);
-                }}
-                className="w-full mt-2 py-2.5 px-4 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-semibold text-neutral-300 hover:text-white flex items-center justify-center gap-1.5 transition cursor-pointer"
-              >
-                View all results for &ldquo;{searchInput}&rdquo;
-              </button>
-            </div>
-          ) : searchInput.length >= 2 && !loadingSuggestions ? (
-            <div className="p-8 text-center text-sm text-neutral-500">
-              No titles found for &ldquo;{searchInput}&rdquo;
-            </div>
-          ) : null}
+      {/* Mobile full-screen search sheet */}
+      {isMobileSearchActive && (
+        <div className="sm:hidden fixed inset-0 z-[70] bg-[#0e0e0f]/98 backdrop-blur-xl flex flex-col animate-fade-in" role="dialog" aria-label="Search">
+          <div className="flex items-center gap-2.5 px-3 pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-3 border-b border-white/10">
+            <button type="button" onClick={() => { setIsMobileSearchActive(false); setShowDropdown(false); }}
+              className="p-2 rounded-full bg-white/8 text-neutral-200 transition active:scale-95 shrink-0" aria-label="Close search">
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <form onSubmit={handleSearchSubmit} className="relative flex-1">
+              <input ref={inputRef} name="search" type="search" enterKeyHint="search" autoComplete="off"
+                value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search movies & series…" autoFocus
+                className="w-full bg-white/10 border border-white/15 focus:border-[#e50914]/70 text-white placeholder-neutral-400 rounded-full pl-9 pr-9 h-10 outline-none transition" />
+              <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              {loadingSuggestions ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#e50914] absolute right-3 top-1/2 -translate-y-1/2" />
+              ) : searchInput ? (
+                <button type="button" aria-label="Clear search"
+                  onClick={() => { setSearchInput(""); setSuggestions([]); inputRef.current?.focus(); }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-300 p-1.5 rounded-full bg-white/10">
+                  <span className="text-xs leading-none">✕</span>
+                </button>
+              ) : null}
+            </form>
+          </div>
+          <div className="flex-1 overflow-y-auto overscroll-contain p-3 pb-10">
+            {searchInput.trim().length < 2 ? (
+              <div className="space-y-6 pt-2">
+                {recentSearches.length > 0 && (
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2.5">Recent</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {recentSearches.map((term) => (
+                        <button key={term} onClick={() => submitTerm(term)} className="px-3 py-2 rounded-full bg-white/8 text-sm text-neutral-200 active:scale-95 transition">{term}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {trending.length > 0 && (
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2.5">Trending now</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {trending.map((term) => (
+                        <button key={term} onClick={() => submitTerm(term)} className="px-3 py-2 rounded-full bg-[#e50914]/15 border border-[#e50914]/30 text-sm text-neutral-100 active:scale-95 transition">{term}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {recentSearches.length === 0 && trending.length === 0 && (
+                  <p className="text-sm text-neutral-500 text-center pt-10">Start typing to search the full catalog.</p>
+                )}
+              </div>
+            ) : loadingSuggestions && suggestions.length === 0 ? (
+              <div className="space-y-2" aria-label="Searching">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="flex items-center gap-3 p-2">
+                    <div className="skeleton w-9 h-[54px] rounded-lg shrink-0" />
+                    <div className="flex-1 space-y-2"><div className="skeleton h-3.5 w-3/5 rounded" /><div className="skeleton h-3 w-2/5 rounded" /></div>
+                  </div>
+                ))}
+              </div>
+            ) : suggestions.length > 0 ? (
+              <div className="space-y-1">
+                {suggestions.map((m) => (
+                  <SearchSuggestionRow key={m.id} movie={m} onSelect={handleSelectSuggestion} onPlayVlc={onPlayVlc} onSelectMovie={onSelectMovie} />
+                ))}
+                <button onClick={() => handleSearchSubmit()} className="w-full mt-2 py-3 px-4 bg-white/5 active:bg-white/10 rounded-xl text-sm font-semibold text-neutral-200 transition">
+                  View all results for &ldquo;{searchInput}&rdquo;
+                </button>
+              </div>
+            ) : (
+              <div className="p-8 text-center text-sm text-neutral-500">No titles found for &ldquo;{searchInput}&rdquo;</div>
+            )}
+          </div>
         </div>
       )}
     </header>
@@ -554,14 +581,12 @@ function SearchSuggestionRow({
 
         <div className="min-w-0">
           <h4 className="text-xs sm:text-sm font-semibold text-white truncate group-hover:text-[#e50914] transition">
-            {movie.title}
+            {cleanTitle(movie.title)}
           </h4>
           <div className="flex items-center gap-2 text-[11px] text-neutral-400 mt-0.5">
             <span>{movie.year}</span>
             <span>•</span>
-            <span className="text-[#e50914] font-semibold">{movie.quality}</span>
-            <span>•</span>
-            <span>{movie.sourceServer}</span>
+            <span className="text-neutral-300 font-medium">{movie.quality}</span>
             {movie.rating ? (
               <>
                 <span>•</span>

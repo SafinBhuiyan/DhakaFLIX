@@ -72,12 +72,19 @@ function SlideItem({
     >
       {/* Background Image */}
       {bgImage ? (
-        <img
-          src={bgImage}
-          alt={movie.title}
-          draggable={false}
-          className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.55] select-none"
-        />
+        <>
+          {movie.poster && (
+            <img src={movie.poster} alt="" aria-hidden draggable={false}
+              className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl brightness-[0.45] select-none" />
+          )}
+          <img
+            src={bgImage}
+            alt={movie.title}
+            draggable={false}
+            onLoad={(e) => e.currentTarget.classList.remove("opacity-0")}
+            className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.6] select-none opacity-0 transition-opacity duration-500"
+          />
+        </>
       ) : (
         <MoviePosterPlaceholder title={movie.title} year={movie.year} size="banner" />
       )}
@@ -87,7 +94,7 @@ function SlideItem({
       <div className="absolute inset-0 bg-gradient-to-r from-[#0e0e0f] via-[#0e0e0f]/60 to-transparent pointer-events-none" />
 
       {/* Content Container */}
-      <div className="relative z-10 p-5 sm:p-8 md:p-10 max-w-2xl space-y-3 sm:space-y-3.5">
+      <div className="relative z-10 p-5 pb-12 sm:p-8 md:p-10 max-w-2xl space-y-3 sm:space-y-3.5">
         {/* Badges Row */}
         <div
           className="flex items-center gap-2 flex-wrap"
@@ -154,7 +161,7 @@ function SlideItem({
           {/* Stream Selector / Details */}
           <Link
             href={`/movie/${encodeURIComponent(movie.id)}`}
-            onClick={() => onSelectMovie?.(movie)}
+            onClick={(e) => { e.preventDefault(); onSelectMovie?.(movie); }}
             className="flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs sm:text-sm border border-white/10 transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 min-h-[42px] backdrop-blur-sm cursor-pointer"
             title="Stream Details"
             aria-label="Stream Details"
@@ -184,9 +191,11 @@ export function HeroSlider({ movie, movies, onPlayVlc, onSelectMovie }: HeroSlid
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const animationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  const manualPauseUntilRef = useRef(0);
   const goToSlide = useCallback(
-    (newIndex: number, dir: "next" | "prev") => {
+    (newIndex: number, dir: "next" | "prev", manual = false) => {
       if (count <= 1 || isAnimating || newIndex === currentIndex) return;
+      if (manual) manualPauseUntilRef.current = Date.now() + 20000;
 
       setPrevIndex(currentIndex);
       setCurrentIndex(newIndex);
@@ -205,13 +214,13 @@ export function HeroSlider({ movie, movies, onPlayVlc, onSelectMovie }: HeroSlid
   const goToNext = useCallback(() => {
     if (count <= 1) return;
     const nextIdx = (currentIndex + 1) % count;
-    goToSlide(nextIdx, "next");
+    goToSlide(nextIdx, "next", true);
   }, [count, currentIndex, goToSlide]);
 
   const goToPrev = useCallback(() => {
     if (count <= 1) return;
     const prevIdx = (currentIndex - 1 + count) % count;
-    goToSlide(prevIdx, "prev");
+    goToSlide(prevIdx, "prev", true);
   }, [count, currentIndex, goToSlide]);
 
   // Auto-advance slides every 7 seconds when not interacting
@@ -219,6 +228,7 @@ export function HeroSlider({ movie, movies, onPlayVlc, onSelectMovie }: HeroSlid
     if (count <= 1 || isHovered) return;
 
     timerRef.current = setInterval(() => {
+      if (Date.now() < manualPauseUntilRef.current) return;
       goToNext();
     }, 7000);
 
@@ -270,7 +280,7 @@ export function HeroSlider({ movie, movies, onPlayVlc, onSelectMovie }: HeroSlid
 
   return (
     <div
-      className="group relative w-full rounded-2xl overflow-hidden bg-[#18181b] border border-white/10 shadow-2xl min-h-[420px] sm:min-h-[440px] md:min-h-[480px] select-none touch-pan-y"
+      className="group relative w-full rounded-2xl overflow-hidden bg-[#18181b] border border-white/10 shadow-2xl min-h-[340px] sm:min-h-[440px] md:min-h-[480px] select-none touch-pan-y"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
@@ -279,24 +289,24 @@ export function HeroSlider({ movie, movies, onPlayVlc, onSelectMovie }: HeroSlid
     >
       <style>{`
         @keyframes heroSlideInRight {
-          0% { transform: translate3d(100%, 0, 0); opacity: 0.6; }
-          100% { transform: translate3d(0, 0, 0); opacity: 1; }
+          0% { transform: scale(1.04); opacity: 0; }
+          100% { transform: scale(1); opacity: 1; }
         }
         @keyframes heroSlideOutLeft {
-          0% { transform: translate3d(0, 0, 0); opacity: 1; }
-          100% { transform: translate3d(-100%, 0, 0); opacity: 0.3; }
+          0% { opacity: 1; }
+          100% { opacity: 0; }
         }
         @keyframes heroSlideInLeft {
-          0% { transform: translate3d(-100%, 0, 0); opacity: 0.6; }
-          100% { transform: translate3d(0, 0, 0); opacity: 1; }
+          0% { transform: scale(1.04); opacity: 0; }
+          100% { transform: scale(1); opacity: 1; }
         }
         @keyframes heroSlideOutRight {
-          0% { transform: translate3d(0, 0, 0); opacity: 1; }
-          100% { transform: translate3d(100%, 0, 0); opacity: 0.3; }
+          0% { opacity: 1; }
+          100% { opacity: 0; }
         }
         @keyframes heroTextSlideIn {
-          0% { transform: translate3d(35px, 0, 0); opacity: 0; }
-          100% { transform: translate3d(0, 0, 0); opacity: 1; }
+          0% { transform: translate3d(0, 10px, 0); opacity: 0; }
+          100% { transform: scale(1); opacity: 1; }
         }
       `}</style>
 
@@ -308,8 +318,8 @@ export function HeroSlider({ movie, movies, onPlayVlc, onSelectMovie }: HeroSlid
           style={{
             animation:
               direction === "next"
-                ? "heroSlideOutLeft 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards"
-                : "heroSlideOutRight 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
+                ? "heroSlideOutLeft 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards"
+                : "heroSlideOutRight 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
           }}
           onPlayVlc={onPlayVlc}
           onSelectMovie={onSelectMovie}
@@ -327,8 +337,8 @@ export function HeroSlider({ movie, movies, onPlayVlc, onSelectMovie }: HeroSlid
               ? {
                   animation:
                     direction === "next"
-                      ? "heroSlideInRight 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards"
-                      : "heroSlideInLeft 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
+                      ? "heroSlideInRight 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards"
+                      : "heroSlideInLeft 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
                 }
               : undefined
           }
@@ -365,14 +375,14 @@ export function HeroSlider({ movie, movies, onPlayVlc, onSelectMovie }: HeroSlid
 
       {/* Minimal Sleek Dots (NO NUMBERS ANYWHERE) */}
       {count > 1 && (
-        <div className="absolute bottom-4 sm:bottom-6 right-5 sm:right-8 z-20 flex items-center gap-1.5 bg-black/50 px-2.5 py-1 rounded-full border border-white/10 backdrop-blur-md">
+        <div className="absolute bottom-3 sm:bottom-6 right-4 sm:right-8 z-20 flex items-center gap-1.5 bg-black/50 px-2.5 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
           {slideList.map((_, idx) => (
             <button
               key={`dot-${idx}`}
               onClick={(e) => {
                 e.stopPropagation();
                 if (idx === currentIndex) return;
-                goToSlide(idx, idx > currentIndex ? "next" : "prev");
+                goToSlide(idx, idx > currentIndex ? "next" : "prev", true);
               }}
               aria-label={`Jump to slide ${idx + 1}`}
               className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${

@@ -22,12 +22,14 @@ import { useScrollLock } from "@/hooks/use-scroll-lock";
 
 interface MobileNavBarProps {
   activeCategory: string;
+  isSearchActive?: boolean;
   onSelectCategory: (categoryId: string) => void;
   onOpenSearch: () => void;
 }
 
 export function MobileNavBar({
   activeCategory,
+  isSearchActive = false,
   onSelectCategory,
   onOpenSearch,
 }: MobileNavBarProps) {
@@ -50,10 +52,10 @@ export function MobileNavBar({
     onSelectCategory(catId);
   };
 
-  const isHomeActive = activeCategory === "home";
-  const isMoviesActive = activeCategory === "movies1080p";
-  const isSeriesActive = activeCategory === "tvSeries";
-  const isOtherCategory = !isHomeActive && !isMoviesActive && !isSeriesActive;
+  const isHomeActive = !isSearchActive && activeCategory === "home";
+  const isMoviesActive = !isSearchActive && activeCategory === "movies1080p";
+  const isSeriesActive = !isSearchActive && activeCategory === "tvSeries";
+  const isOtherCategory = !isSearchActive && !isHomeActive && !isMoviesActive && !isSeriesActive;
 
   return (
     <>
@@ -62,11 +64,11 @@ export function MobileNavBar({
         aria-label="Mobile Bottom Navigation"
         className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+12px)] inset-x-0 mx-auto w-[calc(100%-2rem)] max-w-sm z-40 md:hidden"
       >
-        <div className="flex items-center justify-around p-1.5 rounded-full bg-[#141417]/80 backdrop-blur-2xl backdrop-saturate-150 border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] ring-1 ring-black/40">
+        <div className="flex items-center justify-around p-1.5 rounded-full bg-[#141417]/92 backdrop-blur-2xl backdrop-saturate-150 border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] ring-1 ring-black/40">
           {/* Home Tab */}
           <button
             onClick={() => handleItemClick("home")}
-            className={`relative flex flex-col items-center justify-center py-1.5 px-3.5 rounded-full transition-all duration-200 active:scale-90 ${
+            className={`relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-full transition-all duration-200 active:scale-90 ${
               isHomeActive
                 ? "text-white bg-white/[0.12] shadow-sm"
                 : "text-neutral-400 hover:text-white"
@@ -82,7 +84,7 @@ export function MobileNavBar({
           {/* Movies Tab */}
           <button
             onClick={() => handleItemClick("movies1080p")}
-            className={`relative flex flex-col items-center justify-center py-1.5 px-3.5 rounded-full transition-all duration-200 active:scale-90 ${
+            className={`relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-full transition-all duration-200 active:scale-90 ${
               isMoviesActive
                 ? "text-white bg-white/[0.12] shadow-sm"
                 : "text-neutral-400 hover:text-white"
@@ -98,7 +100,7 @@ export function MobileNavBar({
           {/* Series Tab */}
           <button
             onClick={() => handleItemClick("tvSeries")}
-            className={`relative flex flex-col items-center justify-center py-1.5 px-3.5 rounded-full transition-all duration-200 active:scale-90 ${
+            className={`relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-full transition-all duration-200 active:scale-90 ${
               isSeriesActive
                 ? "text-white bg-white/[0.12] shadow-sm"
                 : "text-neutral-400 hover:text-white"
@@ -111,10 +113,22 @@ export function MobileNavBar({
             )}
           </button>
 
+          {/* Search Tab */}
+          <button
+            onClick={onOpenSearch}
+            className={`relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-full transition-all duration-200 active:scale-90 ${
+              isSearchActive ? "text-white bg-white/[0.12] shadow-sm" : "text-neutral-400 hover:text-white"
+            }`}
+          >
+            <Search className={`w-[18px] h-[18px] transition-transform ${isSearchActive ? "scale-110 text-[#e50914]" : ""}`} />
+            <span className={`text-[10px] font-medium tracking-tight mt-0.5 ${isSearchActive ? "font-bold text-white" : ""}`}>Search</span>
+            {isSearchActive && <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#e50914] shadow-[0_0_6px_#e50914]" />}
+          </button>
+
           {/* Categories Tab (Opens Bottom Sheet) */}
           <button
             onClick={() => setSheetOpen(true)}
-            className={`relative flex flex-col items-center justify-center py-1.5 px-3.5 rounded-full transition-all duration-200 active:scale-90 ${
+            className={`relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-full transition-all duration-200 active:scale-90 ${
               sheetOpen || isOtherCategory
                 ? "text-white bg-white/[0.12] shadow-sm"
                 : "text-neutral-400 hover:text-white"
@@ -150,7 +164,7 @@ export function MobileNavBar({
                     Browse All Categories
                   </h3>
                   <p className="text-xs text-neutral-400 mt-0.5">
-                    DhakaFlix BDIX Storage Servers
+                    Browse by collection
                   </p>
                 </div>
                 <button
@@ -204,7 +218,7 @@ export function MobileNavBar({
                                   isSelected ? "text-white/80" : "text-neutral-400"
                                 }`}
                               >
-                                {item.server} • BDIX
+                                {item.server}
                               </span>
                             </div>
                           </div>
