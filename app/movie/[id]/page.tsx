@@ -1,6 +1,8 @@
 import { findCatalogMovieById } from "@/lib/catalog-store";
 import { MovieDetailsView } from "./movie-details-view";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { baseSlug } from "@/lib/slug";
 
 export async function generateMetadata({
   params,
@@ -40,6 +42,11 @@ export default async function MoviePage({
 }) {
   const { id } = await params;
   const movie = await findCatalogMovieById(id);
+
+  if (movie?.title) {
+    const slug = movie.slug || baseSlug(movie.title, movie.year);
+    if (decodeURIComponent(id) !== slug) redirect(`/movie/${slug}`);
+  }
 
   return <MovieDetailsView initialMovie={movie} id={id} />;
 }

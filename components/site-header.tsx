@@ -1,5 +1,6 @@
 "use client";
 
+import { moviePath } from "@/lib/slug";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -217,7 +218,7 @@ export function SiteHeader({
     if (onSelectMovie) {
       onSelectMovie(movie);
     } else {
-      router.push(`/movie/${encodeURIComponent(movie.id)}`);
+      router.push(moviePath(movie));
     }
   };
 

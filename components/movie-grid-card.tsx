@@ -1,5 +1,6 @@
 "use client";
 
+import { moviePath } from "@/lib/slug";
 import { useState } from "react";
 import Link from "next/link";
 import { Star, Info } from "lucide-react";
@@ -24,7 +25,7 @@ export function MovieGridCard({ movie, onSelectMovie, onPlayVlc }: MovieGridCard
 
   return (
     <Link
-      href={`/movie/${encodeURIComponent(movie.id)}`}
+      href={moviePath(movie)}
       aria-label={`${movie.title} (${movie.year})`}
       onClick={(e) => {
         if (onSelectMovie) {

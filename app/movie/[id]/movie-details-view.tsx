@@ -1,5 +1,6 @@
 "use client";
 
+import { moviePath } from "@/lib/slug";
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -520,7 +521,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
           activeCategory="home"
           onSelectCategory={handleSelectCategory}
           onSearch={handleSearch}
-          onSelectMovie={(m) => router.push(`/movie/${encodeURIComponent(m.id)}`)}
+          onSelectMovie={(m) => router.push(moviePath(m))}
           onHomeClick={() => router.push("/")}
         />
         <div className="flex-1 flex flex-col items-center justify-center p-8 space-y-4">
@@ -538,7 +539,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
           activeCategory="home"
           onSelectCategory={handleSelectCategory}
           onSearch={handleSearch}
-          onSelectMovie={(m) => router.push(`/movie/${encodeURIComponent(m.id)}`)}
+          onSelectMovie={(m) => router.push(moviePath(m))}
           onHomeClick={() => router.push("/")}
         />
         <div className="flex-1 max-w-xl mx-auto px-4 py-20 text-center space-y-5">
@@ -576,7 +577,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
         activeCategory="home"
         onSelectCategory={handleSelectCategory}
         onSearch={handleSearch}
-        onSelectMovie={(m) => router.push(`/movie/${encodeURIComponent(m.id)}`)}
+        onSelectMovie={(m) => router.push(moviePath(m))}
         onPlayVlc={(streamUrl, title) =>
           playInVlc({ streamUrl, title, movie, onToast: showToast })
         }

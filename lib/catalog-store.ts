@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { parseFolderTitle } from "./dhakaflix";
+import { baseSlug } from "./slug";
 import { searchTMDb, getPosterUrl, getBackdropUrl } from "./tmdb";
 
 const categoryCache = new Map<string, { data: any; loadedAt: number }>();
@@ -326,9 +327,58 @@ export async function findCatalogStreamItem(url?: string, title?: string): Promi
  * Instant in-memory cache lookup (<2ms) across home and all category catalogs,
  * with resilient fallback to base64url URL decoding.
  */
+const ALL_CATEGORIES = [
+  "movies1080p","tvSeries","koreanTv","cartoonTv","hindi","imdb250","documentary",
+  "southDubbed","southMovies","kolkata","animation1080p","foreign","movies720p","animation","movies3D",
+];
+
+function qualityScore(q: string): number {
+  const s = (q || "").toLowerCase();
+  if (s.includes("4k") || s.includes("2160")) return 4;
+  if (s.includes("1080")) return 3;
+  if (s.includes("720")) return 2;
+  if (s.includes("480")) return 1;
+  return 0;
+}
+
+let slugIndex: { map: Map<string, any>; builtAt: number } | null = null;
+
+/** In-memory slug -> best copy index over all category catalogs. */
+export async function getSlugIndex(): Promise<Map<string, any>> {
+  if (slugIndex && Date.now() - slugIndex.builtAt < CACHE_TTL) return slugIndex.map;
+  const map = new Map<string, any>();
+  for (const cat of ALL_CATEGORIES) {
+    const catalog = await getCategoryCatalog(cat);
+    for (const item of catalog?.items || []) {
+      const slug = baseSlug(item.title || "", item.year);
+      item.slug = slug;
+      const existing = map.get(slug);
+      if (!existing || qualityScore(item.quality) > qualityScore(existing.quality)) {
+        map.set(slug, item);
+      }
+    }
+  }
+  slugIndex = { map, builtAt: Date.now() };
+  return map;
+}
+
+export function attachSlugs<T extends { title?: string; year?: number; slug?: string }>(items: T[]): T[] {
+  for (const item of items) {
+    if (!item.slug && item.title) item.slug = baseSlug(item.title, item.year);
+  }
+  return items;
+}
+
 export async function findCatalogMovieById(id: string): Promise<any | null> {
   if (!id) return null;
   const decodedId = decodeURIComponent(id).trim();
+
+  // Clean slug lookup (e.g. inception-2010)
+  if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(decodedId) && decodedId.length < 100) {
+    const index = await getSlugIndex();
+    const bySlug = index.get(decodedId);
+    if (bySlug) return bySlug;
+  }
 
   // 1. Check Home catalog first (fastest, covers all spotlight and top rows)
   const home = await getHomeCatalog();

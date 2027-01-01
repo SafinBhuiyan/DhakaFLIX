@@ -1,5 +1,6 @@
 "use client";
 
+import { moviePath } from "@/lib/slug";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { SiteHeader, CATEGORY_GROUPS } from "@/components/site-header";
@@ -88,7 +89,7 @@ export default function Home() {
     try {
       sessionStorage.setItem(`df-scroll:${window.location.pathname + window.location.search}`, String(window.scrollY));
     } catch {}
-    router.push(`/movie/${encodeURIComponent(movie.id)}`);
+    router.push(moviePath(movie));
   };
 
   // Home Specific State

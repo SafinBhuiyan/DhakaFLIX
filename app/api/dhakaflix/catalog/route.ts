@@ -5,6 +5,7 @@ import { getHomeCatalog, getCategoryCatalog } from "@/lib/catalog-store";
 
 export interface CatalogMovie {
   id: string;
+  slug?: string;
   title: string;
   rawName: string;
   year: number;

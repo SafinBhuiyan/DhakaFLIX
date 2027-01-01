@@ -1,5 +1,6 @@
 "use client";
 
+import { moviePath } from "@/lib/slug";
 import { useRef } from "react";
 import Link from "next/link";
 import {
@@ -177,7 +178,7 @@ export function ContinueWatchingRail({
               {/* Bottom Metadata & Play Bar */}
               <div className="p-3 space-y-2">
                 <Link
-                  href={`/movie/${encodeURIComponent(item.id)}`}
+                  href={moviePath(item)}
                   onClick={() => onSelectMovie?.(asCatalogMovie)}
                   className="cursor-pointer group/title block"
                 >
@@ -208,7 +209,7 @@ export function ContinueWatchingRail({
                   </button>
 
                   <Link
-                    href={`/movie/${encodeURIComponent(item.id)}`}
+                    href={moviePath(item)}
                     onClick={() => onSelectMovie?.(asCatalogMovie)}
                     className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white text-xs font-semibold border border-white/10 transition active:scale-95 cursor-pointer"
                   >
