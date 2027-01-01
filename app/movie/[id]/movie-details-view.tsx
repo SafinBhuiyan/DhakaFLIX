@@ -808,7 +808,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                   onMouseUp={handleActionsMouseUpOrLeave}
                   onMouseLeave={handleActionsMouseUpOrLeave}
                   onClickCapture={handleActionsClickCapture}
-                  className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -my-1 pr-7 w-full sm:w-auto"
+                  className="flex items-stretch gap-2 py-1 -my-1 w-full"
                   style={{
                     WebkitOverflowScrolling: "touch",
                   }}
@@ -816,7 +816,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                   {/* Watchlist Toggle Button */}
                   <button
                     onClick={handleToggleWatchlist}
-                    className={`shrink-0 flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl border text-xs sm:text-sm font-semibold transition active:scale-95 min-h-[46px] whitespace-nowrap cursor-pointer ${
+                    className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl border text-xs sm:text-sm font-semibold transition active:scale-95 min-h-[46px] whitespace-nowrap cursor-pointer ${
                       isSavedInWatchlist
                         ? "bg-red-600/20 text-[#e50914] border-red-500/40"
                         : "bg-white/10 hover:bg-white/15 text-neutral-200 border-white/10"
@@ -841,7 +841,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                     <a
                       href={`/api/vlc/playlist?seasonUrl=${encodeURIComponent(currentSeason.folderUrl)}&title=${encodeURIComponent(`${movie.title} ${currentSeason.seasonName}`)}`}
                       download
-                      className="shrink-0 px-4 py-3 sm:py-3.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 transition flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold min-h-[46px] active:scale-95 whitespace-nowrap"
+                      className="flex-1 px-4 py-3 sm:py-3.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 transition flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold min-h-[46px] active:scale-95 whitespace-nowrap"
                       title={`Download full ${currentSeason.seasonName} M3U playlist for VLC`}
                     >
                       <ListVideo className="w-4 h-4 shrink-0" />
@@ -855,7 +855,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                       <a
                         href={`/api/vlc/playlist?url=${encodeURIComponent(getFormattedUrl(primaryStreamUrl))}&title=${encodeURIComponent(primaryTitle)}`}
                         download
-                        className="shrink-0 flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-neutral-300 hover:text-white border border-white/10 transition min-h-[46px] text-xs sm:text-sm font-semibold whitespace-nowrap active:scale-95 cursor-pointer"
+                        className="flex-1 flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-neutral-300 hover:text-white border border-white/10 transition min-h-[46px] text-xs sm:text-sm font-semibold whitespace-nowrap active:scale-95 cursor-pointer"
                         title="Download .m3u playlist file"
                       >
                         <Download className="w-4 h-4 shrink-0" />
@@ -864,7 +864,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
 
                       <button
                         onClick={() => handleCopy(getFormattedUrl(primaryStreamUrl))}
-                        className="shrink-0 flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-neutral-300 hover:text-white border border-white/10 transition min-h-[46px] text-xs sm:text-sm font-semibold whitespace-nowrap active:scale-95 cursor-pointer"
+                        className="flex-1 flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-neutral-300 hover:text-white border border-white/10 transition min-h-[46px] text-xs sm:text-sm font-semibold whitespace-nowrap active:scale-95 cursor-pointer"
                         title="Copy direct stream link"
                       >
                         {copiedUrl === getFormattedUrl(primaryStreamUrl) || copiedUrl === primaryStreamUrl ? (
@@ -882,8 +882,6 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                     </>
                   )}
 
-                  {/* Trailing space for smooth end-of-scroll on mobile */}
-                  <div className="w-4 shrink-0 sm:hidden pointer-events-none" aria-hidden="true" />
                 </div>
               </div>
             </div>
