@@ -171,7 +171,7 @@ export default function Home() {
         setHomeSections(cached.sections || []);
         setHasMore(false);
       } else {
-        setMovies(cached.items || []);
+        setMovies(dedupeMovies(cached.items || []));
         setCategoryLabel(cached.category || "DhakaFlix Media");
         setServerName(cached.server || "Server 14");
         setHasMore(Boolean(cached.hasMore) && (cached.items?.length ?? 0) > 0);
@@ -200,7 +200,7 @@ export default function Home() {
           const data = await res.json();
           writeCache(cacheKey, data);
           if (!controller.signal.aborted) {
-            setMovies(data.items || []);
+            setMovies(dedupeMovies(data.items || []));
             setCategoryLabel(data.category || "DhakaFlix Media");
             setServerName(data.server || "Server 14");
             setHasMore(Boolean(data.hasMore) && (data.items?.length ?? 0) > 0);
@@ -257,11 +257,7 @@ export default function Home() {
       const newItems: CatalogMovie[] = data.items || [];
 
       if (newItems.length > 0) {
-        setMovies((prev) => {
-          const existingIds = new Set(prev.map((m) => m.id));
-          const filtered = newItems.filter((m) => !existingIds.has(m.id));
-          return [...prev, ...filtered];
-        });
+        setMovies((prev) => dedupeMovies([...prev, ...newItems]));
         pageRef.current = nextPage;
         setPage(nextPage);
         setTotalCount(data.total || 0);
@@ -363,6 +359,7 @@ export default function Home() {
         onHomeClick={() => handleSelectCategory("home")}
         searchOpen={searchOpen}
         onSearchOpenChange={setSearchOpen}
+        initialQuery={searchQuery}
       />
       <MobileNavBar
         activeCategory={activeCategory}
@@ -386,7 +383,7 @@ export default function Home() {
                   <h2 className="text-base font-bold text-white truncate">
                     &ldquo;{searchQuery}&rdquo;
                     <span className="ml-2 text-xs font-medium text-neutral-400">
-                      {searching ? "Searching…" : `${searchResults.length} titles`}
+                      {searching ? "Searching…" : `${searchResults.length} ${searchResults.length === 1 ? "title" : "titles"}`}
                     </span>
                   </h2>
                 </div>

@@ -84,6 +84,7 @@ interface SiteHeaderProps {
   onHomeClick?: () => void;
   searchOpen?: boolean;
   onSearchOpenChange?: (open: boolean) => void;
+  initialQuery?: string;
 }
 
 export function SiteHeader({
@@ -95,9 +96,11 @@ export function SiteHeader({
   onHomeClick,
   searchOpen,
   onSearchOpenChange,
+  initialQuery,
 }: SiteHeaderProps) {
   const router = useRouter();
-  const [searchInput, setSearchInput] = useState("");
+  const [searchInput, setSearchInput] = useState(initialQuery || "");
+  useEffect(() => { setSearchInput(initialQuery || ""); }, [initialQuery]);
   const [suggestions, setSuggestions] = useState<CatalogMovie[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -318,7 +321,7 @@ export function SiteHeader({
 
                   {/* Mega Categories Popover Menu */}
                   {showCategoriesMenu && (
-                    <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:top-11 sm:left-0 w-auto sm:w-[680px] md:w-[740px] bg-[#141416]/98 border border-white/10 rounded-2xl shadow-2xl p-4 sm:p-6 z-50 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150">
+                    <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:top-11 sm:left-0 w-auto sm:w-[720px] md:w-[820px] bg-[#141416]/98 border border-white/10 rounded-2xl shadow-2xl p-4 sm:p-6 z-50 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150">
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 sm:gap-6">
                         {CATEGORY_GROUPS.map((group) => (
                           <div key={group.name} className="space-y-2.5">
@@ -341,7 +344,7 @@ export function SiteHeader({
                                   >
                                     <div className="flex items-center gap-2 truncate">
                                       <ItemIcon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? "text-white" : "text-neutral-400 group-hover:text-red-400"}`} />
-                                      <span className="truncate">{item.label}</span>
+                                      <span className="leading-snug">{item.label}</span>
                                     </div>
                                     <span className={`text-[10px] shrink-0 font-mono pl-1.5 ${isSelected ? "text-white/80" : "text-neutral-500"}`}>
                                       {item.server.replace("Server ", "S")}
