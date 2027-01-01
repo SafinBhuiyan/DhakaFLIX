@@ -225,6 +225,17 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
     setTimeout(() => setToastMessage(null), 4000);
   }, []);
 
+  const [tmdbDetails, setTmdbDetails] = useState<any>(null);
+  useEffect(() => {
+    if (!movie?.title) return;
+    let alive = true;
+    fetch(`/api/media/details?title=${encodeURIComponent(movie.title)}&year=${movie.year || ""}`)
+      .then((r) => r.json())
+      .then((d) => { if (alive && d.found) setTmdbDetails(d); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [movie?.title, movie?.year]);
+
   // Sync Watchlist state on mount or movie change
   useEffect(() => {
     if (movie?.id) {
@@ -582,16 +593,6 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
-      {/* Back chevron — always-visible exit path on mobile */}
-      <button
-        onClick={handleBack}
-        aria-label="Go back"
-        className="fixed left-3 top-[calc(env(safe-area-inset-top,0px)+68px)] z-40 flex items-center gap-1 pl-2 pr-3 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white text-xs font-semibold transition active:scale-95"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Back</span>
-      </button>
-
       {/* 3. Toast Notifications */}
       {toastMessage && (
         <div className="fixed top-20 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[#1a1a1e] border border-white/15 shadow-2xl text-xs sm:text-sm font-medium animate-fade-in text-white backdrop-blur-md">
@@ -663,6 +664,9 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                 {movie.title}
               </h1>
 
+              {tmdbDetails?.tagline && (
+                <p className="text-sm italic text-neutral-400">{tmdbDetails.tagline}</p>
+              )}
               {movie.rawName && movie.rawName !== movie.title && (
                 <p className="hidden sm:block text-xs font-mono text-neutral-400 truncate max-w-2xl" title={movie.rawName}>
                   {movie.rawName}
@@ -908,11 +912,60 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
             {movie.overview && (
               <div className="space-y-1.5 pt-3 border-t border-white/10 text-left">
                 <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider">
-                  Storyline Synopsis
+                  Storyline
                 </h2>
                 <p className="text-xs sm:text-sm md:text-base text-neutral-300 leading-relaxed max-w-3xl font-normal">
                   {movie.overview}
                 </p>
+              </div>
+            )}
+
+            {/* Facts grid */}
+            <div className="pt-3 border-t border-white/10 text-left">
+              <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-2.5">Details</h2>
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 text-left">
+                {[
+                  ["Year", movie.year ? String(movie.year) : ""],
+                  ["Quality", movie.quality || ""],
+                  ["Category", movie.category || ""],
+                  ["File size", !isSeries ? fileSize || "" : ""],
+                  ["Seasons", isSeries && seasons.length ? String(seasons.length) : ""],
+                  ["Episodes", isSeries && totalEpisodeCount ? String(totalEpisodeCount) : ""],
+                  ["Runtime", tmdbDetails?.runtime ? `${Math.floor(tmdbDetails.runtime / 60)}h ${tmdbDetails.runtime % 60}m` : ""],
+                  ["Genres", tmdbDetails?.genres?.join(", ") || ""],
+                  ["Director", tmdbDetails?.directors?.join(", ") || ""],
+                  ["Released", tmdbDetails?.releaseDate || ""],
+                  ["Language", tmdbDetails?.language || ""],
+                  ["TMDb rating", tmdbDetails?.voteAverage ? `${tmdbDetails.voteAverage.toFixed(1)} (${tmdbDetails.voteCount?.toLocaleString()} votes)` : ""],
+                  ["Added", movie.modifiedDate ? new Date(movie.modifiedDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""],
+                ].filter(([, v]) => v).map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-[11px] uppercase tracking-wider text-neutral-500">{label}</dt>
+                    <dd className="text-sm font-medium text-neutral-200 mt-0.5">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            {/* Cast */}
+            {tmdbDetails?.cast?.length > 0 && (
+              <div className="pt-3 border-t border-white/10 text-left">
+                <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-2.5">Cast</h2>
+                <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+                  {tmdbDetails.cast.map((c: any) => (
+                    <div key={c.name} className="w-[76px] shrink-0 text-center">
+                      {c.photo ? (
+                        <img src={c.photo} alt={c.name} loading="lazy" className="w-[76px] h-[76px] rounded-full object-cover border border-white/10" />
+                      ) : (
+                        <div className="w-[76px] h-[76px] rounded-full bg-white/8 border border-white/10 flex items-center justify-center text-lg font-bold text-neutral-400">
+                          {c.name.charAt(0)}
+                        </div>
+                      )}
+                      <p className="text-[11px] font-semibold text-neutral-200 mt-1.5 leading-tight line-clamp-2">{c.name}</p>
+                      {c.character && <p className="text-[10px] text-neutral-500 leading-tight line-clamp-1">{c.character}</p>}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
