@@ -747,12 +747,27 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
             </div>
 
             {/* Mobile-Friendly Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1 min-w-0 max-w-full sm:flex-wrap">
+            <div className="grid grid-cols-2 sm:flex sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1 min-w-0 max-w-full sm:flex-wrap">
+              {/* Watch Trailer (left) */}
+              <button
+                onClick={handleOpenTrailer}
+                disabled={trailerLoading}
+                className="order-1 w-full sm:w-auto flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-xl bg-neutral-800/90 hover:bg-neutral-700 text-white text-sm font-bold border border-white/10 hover:border-white/20 transition min-h-[48px] active:scale-95 shadow-lg shadow-black/40 cursor-pointer shrink-0"
+                title="Watch official trailer"
+              >
+                {trailerLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-red-500 shrink-0" />
+                ) : (
+                  <YoutubeIcon className="w-4 h-4 text-red-500 shrink-0" />
+                )}
+                <span className="font-bold tracking-wide">Watch Trailer</span>
+              </button>
+
               {/* Primary 1-Click Play in VLC */}
               <button
                 onClick={handlePlayActiveVlc}
                 disabled={isSeries && loadingStreams}
-                className={`w-full sm:w-auto flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-xl text-white text-sm font-bold shadow-xl active:scale-95 transition min-h-[48px] cursor-pointer ${
+                className={`order-2 w-full sm:w-auto flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-xl text-white text-sm font-bold shadow-xl active:scale-95 transition min-h-[48px] cursor-pointer ${
                   isSeries && loadingStreams
                     ? "bg-neutral-800 text-neutral-400 cursor-not-allowed opacity-75"
                     : "bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 shadow-orange-950/50"
@@ -784,28 +799,8 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                 )}
               </button>
 
-              {/* Direct Download Video Button */}
-              {primaryStreamUrl && (!isSeries || activeEpisode) && (
-                <a
-                  href={getDirectDownloadUrl(primaryStreamUrl)}
-                  download
-                  onClick={(e) => handleDownloadClick(e, primaryTitle)}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-xl bg-neutral-800/90 hover:bg-neutral-700 text-white text-sm font-bold border border-white/10 hover:border-white/20 transition min-h-[48px] active:scale-95 shadow-lg shadow-black/40 cursor-pointer shrink-0"
-                  title={
-                    isSeries && activeEpisode
-                      ? `Download S${activeSeasonNumber}:E${activeEpisode.episodeNumber} (${activeEpisode.fileSize || "Video"})`
-                      : `Download ${movie.title} directly`
-                  }
-                >
-                  <Download className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="font-bold tracking-wide">
-                    {isSeries && activeEpisode ? `Download E${activeEpisode.episodeNumber}` : "Download"}
-                  </span>
-                </a>
-              )}
-
               {/* Secondary Actions Bar (Horizontally scrollable on mobile & drag-to-scroll on desktop) */}
-              <div className="w-full sm:w-auto min-w-0 max-w-full">
+              <div className="order-3 col-span-2 w-full sm:w-auto min-w-0 max-w-full">
                 <div
                   ref={actionsBarRef}
                   onMouseDown={handleActionsMouseDown}
@@ -839,21 +834,6 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                         <span>Watchlist</span>
                       </>
                     )}
-                  </button>
-
-                  {/* YouTube Trailer Button */}
-                  <button
-                    onClick={handleOpenTrailer}
-                    disabled={trailerLoading}
-                    className="shrink-0 flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 rounded-xl bg-white/10 hover:bg-red-950/40 hover:border-red-500/40 border border-white/10 text-neutral-200 hover:text-red-400 transition min-h-[46px] active:scale-95 cursor-pointer text-xs sm:text-sm font-semibold whitespace-nowrap"
-                    title="Watch Official YouTube Trailer in Web Player"
-                  >
-                    {trailerLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-red-500 shrink-0" />
-                    ) : (
-                      <YoutubeIcon className="w-4 h-4 text-red-500 shrink-0" />
-                    )}
-                    <span>Trailer</span>
                   </button>
 
                   {/* If TV Series: Season Playlist button */}
