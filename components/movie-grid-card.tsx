@@ -49,7 +49,7 @@ export function MovieGridCard({ movie, onSelectMovie, onPlayVlc }: MovieGridCard
           <img
             src={movie.poster}
             alt={movie.title}
-            className="h-full w-full object-cover animate-fade-in transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
             onError={(e) => {
               const img = e.currentTarget;

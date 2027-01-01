@@ -64,7 +64,7 @@ export function MobileNavBar({
         aria-label="Mobile Bottom Navigation"
         className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+12px)] inset-x-0 mx-auto w-[calc(100%-2rem)] max-w-sm z-40 md:hidden"
       >
-        <div className="flex items-center justify-around p-1.5 rounded-full bg-[#141417]/92 backdrop-blur-2xl backdrop-saturate-150 border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] ring-1 ring-black/40">
+        <div className="flex items-center justify-around p-1.5 rounded-full bg-[#141417]/95 backdrop-blur-2xl backdrop-saturate-150 border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.25)] ring-1 ring-black/40">
           {/* Home Tab */}
           <button
             onClick={() => handleItemClick("home")}

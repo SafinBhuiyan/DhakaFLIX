@@ -809,7 +809,7 @@ export function MovieDetailsView({ initialMovie, id }: MovieDetailsViewProps) {
                   onMouseUp={handleActionsMouseUpOrLeave}
                   onMouseLeave={handleActionsMouseUpOrLeave}
                   onClickCapture={handleActionsClickCapture}
-                  className="rail-fade flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -my-1 pr-7 w-full sm:w-auto"
+                  className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -my-1 pr-7 w-full sm:w-auto"
                   style={{
                     WebkitOverflowScrolling: "touch",
                   }}

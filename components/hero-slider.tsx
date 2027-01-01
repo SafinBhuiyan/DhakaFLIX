@@ -81,7 +81,7 @@ function SlideItem({
             src={bgImage}
             alt={movie.title}
             draggable={false}
-className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.65] select-none animate-fade-in"
+className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.65] select-none"
           />
         </>
       ) : (

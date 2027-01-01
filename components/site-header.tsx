@@ -322,7 +322,7 @@ export function SiteHeader({
 
                   {/* Mega Categories Popover Menu */}
                   {showCategoriesMenu && (
-                    <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:top-11 sm:left-0 w-auto sm:w-[720px] md:w-[820px] bg-[#141416]/98 border border-white/10 rounded-2xl shadow-2xl p-4 sm:p-6 z-50 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150">
+                    <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-auto sm:top-11 sm:left-0 w-auto sm:w-[720px] md:w-[820px] bg-[#141416] border border-white/10 rounded-2xl shadow-2xl p-4 sm:p-6 z-50 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150">
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 sm:gap-6">
                         {CATEGORY_GROUPS.map((group) => (
                           <div key={group.name} className="space-y-2.5">
@@ -425,7 +425,7 @@ export function SiteHeader({
                 {showDropdown && (
                   <div
                     ref={dropdownRef}
-                    className="absolute top-11 left-0 right-0 w-full bg-[#161618]/98 border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[70] divide-y divide-white/5 max-h-[70vh] overflow-y-auto backdrop-blur-xl animate-fade-in"
+                    className="absolute top-11 left-0 right-0 w-full bg-[#161618] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[70] divide-y divide-white/5 max-h-[70vh] overflow-y-auto backdrop-blur-xl animate-fade-in"
                   >
                     {suggestions.length === 0 ? (
                       <div className="p-4 text-center text-xs text-neutral-400">
@@ -467,7 +467,7 @@ export function SiteHeader({
 
       {/* Mobile full-screen search sheet */}
       {isMobileSearchActive && createPortal(
-        <div className="sm:hidden fixed inset-0 z-[70] bg-[#0e0e0f]/98 backdrop-blur-xl flex flex-col animate-fade-in" role="dialog" aria-label="Search">
+        <div className="sm:hidden fixed inset-0 z-[70] bg-[#0e0e0f] flex flex-col animate-fade-in" role="dialog" aria-label="Search">
           <div className="flex items-center gap-2.5 px-3 pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-3 border-b border-white/10">
             <button type="button" onClick={() => { setIsMobileSearchActive(false); setShowDropdown(false); }}
               className="p-2 rounded-full bg-white/8 text-neutral-200 transition active:scale-95 shrink-0" aria-label="Close search">
