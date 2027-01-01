@@ -459,7 +459,7 @@ export async function getFolderStreams(folderUrl: string, title: string, year: n
 
 const showEpisodesCache = new Map<string, { data: DhakaSeriesDetails; savedAt: number }>();
 const SERIES_CACHE_TTL = 15 * 60 * 1000; // 15 mins
-const TMDB_SERIES_API_KEY = process.env.TMDB_API_KEY || "ef87cc03f2c3ac00e1a1f5d3c1df20bf";
+const TMDB_SERIES_API_KEY = process.env.TMDB_API_KEY || process.env.NEXT_PUBLIC_TMDB_API_KEY || "";
 const TMDB_SERIES_BASE = "https://api.themoviedb.org/3";
 
 function parseEpisodeNumber(fileName: string, defaultIdx: number): number {

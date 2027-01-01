@@ -170,7 +170,6 @@ DhakaFLIX/
    Add your TMDb API key to `.env`:
    ```env
    TMDB_API_KEY=your_tmdb_api_key_here
-   NEXT_PUBLIC_TMDB_API_KEY=your_tmdb_api_key_here
    ```
 
 4. **Run the local development server:**

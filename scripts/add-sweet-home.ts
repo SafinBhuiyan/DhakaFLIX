@@ -1,7 +1,9 @@
 import fs from "fs";
 import path from "path";
 
-const TMDB_API_KEY = "ef87cc03f2c3ac00e1a1f5d3c1df20bf";
+try { (process as any).loadEnvFile?.(".env.local"); } catch {}
+try { (process as any).loadEnvFile?.(".env"); } catch {}
+const TMDB_API_KEY = process.env.TMDB_API_KEY || "";
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
 const VIDEO_EXTENSIONS = /\.(mkv|mp4|avi|mov|wmv|m4v|webm)$/i;
